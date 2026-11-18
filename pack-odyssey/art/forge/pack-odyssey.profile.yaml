@@ -1,165 +1,21 @@
-# Pack Odyssey — nft-layer-forge handoff profile
-# Companion to NFT Matrix / layer-forge bake path.
-# Validate (when forge is installed):
-#   layer-forge validate --project-root . art/forge/pack-odyssey.profile.yaml
-# Dry-run bake:
-#   layer-forge run --profile art/forge/pack-odyssey.profile.yaml --out art/forge/out --project-root . --dry-run
-#
-# Runtime atlases are produced by scripts/bake-atlas.mjs (pngjs) into
-# frontend/public/art/ and mirrored under art/{tiles,enemies,npc}/.
-# Use this profile when regenerating individual layer PNGs via Comfy + forge
-# before re-compositing or replacing cells in the atlases.
-
+# Pack Odyssey — nft-layer-forge style profile (tiles + sprites)
+# Bake with: node scripts/bake-atlas.mjs
+# Or point Comfy/layer-forge at art/forge and export layers/<Tile|Enemy|Npc>/*.png
 name: pack-odyssey
-collection_name: pack-odyssey
-style: nes-cyberpunk-bonsai
-notes: >
-  Dark teal night sky, cyan accents, warm plaza stone.
-  Avoid purple glow spam. Distinct readable silhouettes at 16px / 32px.
-
-# Dual canvas sizes used by Pack Odyssey
 canvas:
-  tiles:
-    width: 16
-    height: 16
-  sprites:
-    width: 32
-    height: 32
-
-# Atlas grids (columns × cell). Baker packs cells left→right, top→bottom.
-atlases:
-  tiles:
-    cell: 16
-    columns: 8
-    count: 32
-    out: art/tiles/tiles.png
-    public: frontend/public/art/tiles.png
-  enemies:
-    cell: 32
-    columns: 8
-    minion_frames: 16   # 8 biomes × 2
-    boss_frames: 24     # 12 labs × 2
-    out: art/enemies/enemies.png
-    public: frontend/public/art/enemies.png
-    map: art/enemies/enemies.json
-  npcs:
-    cell: 32
-    columns: 8
-    frames: 16          # 8 agents × 2
-    out: art/npc/npcs.png
-    public: frontend/public/art/npcs.png
-    map: art/npc/npcs.json
-
-# Layer list for forge → Matrix-style folders (one subfolder per layer).
-# box_px places the generated art onto a transparent full canvas (fit + anchor).
+  tiles: { w: 16, h: 16 }
+  sprites: { w: 32, h: 32 }
 layers:
-  - name: TileFloor
-    canvas: tiles
-    box_px: { x: 0, y: 0, w: 16, h: 16 }
-    fit: contain
-    anchor: center
-    gen: { width: 64, height: 64 }
-    jobs:
-      - id: floor_dark
-        prompt: "NES 16x16 dark teal floor tile, subtle dither, cyberpunk bonsai night, no purple"
-
-  - name: TileTerrain
-    canvas: tiles
-    box_px: { x: 0, y: 0, w: 16, h: 16 }
-    fit: contain
-    anchor: center
-    gen: { width: 64, height: 64 }
-    jobs:
-      - id: grass
-        prompt: "NES grass tile dark green, readable at 16px"
-      - id: water
-        prompt: "NES water tile teal cyan highlights, animated-friendly"
-      - id: plaza
-        prompt: "NES warm plaza stone tile, hub courtyard"
-
-  - name: TileProps
-    canvas: tiles
-    box_px: { x: 0, y: 0, w: 16, h: 16 }
-    fit: contain
-    anchor: center
-    gen: { width: 64, height: 64 }
-    jobs:
-      - id: chest
-        prompt: "NES treasure chest prop tile"
-      - id: dungeon_mouth
-        prompt: "NES cave dungeon mouth tile dark opening cyan glint"
-      - id: neon_strip
-        prompt: "NES cyan neon strip tile on dark floor, no purple glow"
-
-  - name: EnemyMinion
-    canvas: sprites
-    box_px: { x: 0, y: 0, w: 32, h: 32 }
-    fit: contain
-    anchor: bottom
-    gen: { width: 128, height: 128 }
-    jobs:
-      - id: minion_hub
-        prompt: "NES 32px cyberpunk pup minion, 2-frame idle, transparent bg"
-      - id: minion_bone
-        prompt: "NES 32px bone rubble pup minion"
-      - id: minion_jungle
-        prompt: "NES 32px vine stalker minion"
-      - id: minion_void
-        prompt: "NES 32px void specter minion cyan eyes"
-
-  - name: EnemyBoss
-    canvas: sprites
-    box_px: { x: 0, y: 0, w: 32, h: 32 }
-    fit: contain
-    anchor: bottom
-    gen: { width: 160, height: 160 }
-    jobs:
-      - id: boss_static_hound
-        prompt: "NES 32px Static Hound villain boss, two frames"
-      - id: boss_ossuary_warden
-        prompt: "NES 32px Ossuary Warden bone villain"
-      - id: boss_splash_cam
-        prompt: "NES 32px Splash Cam device villain"
-
-  - name: NpcAgent
-    canvas: sprites
-    box_px: { x: 0, y: 0, w: 32, h: 32 }
-    fit: contain
-    anchor: bottom
-    gen: { width: 128, height: 128 }
-    jobs:
-      - id: spot
-        prompt: "NES 32px Spot white cyber pup NPC, two walk frames"
-      - id: mira
-        prompt: "NES 32px Mira Vale gold-tan agent NPC"
-      - id: kaizen
-        prompt: "NES 32px Kaizen green agent NPC"
-      - id: hikari
-        prompt: "NES 32px Hikari yellow agent NPC"
-      - id: sumi
-        prompt: "NES 32px Sumi gray agent NPC"
-      - id: nami
-        prompt: "NES 32px Nami cyan agent NPC"
-      - id: neon_yoru
-        prompt: "NES 32px Neon Yoru pink accent agent NPC, no purple glow"
-      - id: lumielle
-        prompt: "NES 32px Lumielle soft lilac coat agent NPC"
-
-# Optional Comfy workflow bindings (API-format JSON path relative to project root)
-workflow: workflows/pack_odyssey_pixel.json
-workflow_bindings:
-  positive: positive
-  negative: negative
-  latent: latent
-  output: output
-  seed: seed
-
-# Handoff
-handoff:
-  matrix_layers_parent: art/forge/out/pack-odyssey
-  re_bake_atlas: node scripts/bake-atlas.mjs
-  gimp: >
-    Open atlas PNGs in GIMP at 800% nearest-neighbor. Edit cells in place
-    (16×16 tiles, 32×32 sprites). Export PNG (preserve alpha). Re-run bake
-    only if regenerating procedurally; otherwise copy edited PNGs into
-    frontend/public/art/ and art/* mirrors.
+  - Terrain
+  - Water
+  - Props
+  - DungeonMouth
+  - MinionBody
+  - MinionEyes
+  - BossBody
+  - BossGlow
+  - NpcBody
+  - NpcAccent
+notes: |
+  GIMP: edit frontend/public/art/*.png (indexed NES palette preferred).
+  Re-run bake only when regenerating from this script; hand edits should be saved in place.
